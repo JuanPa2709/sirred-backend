@@ -138,6 +138,27 @@ class FacturacionController extends Controller
             return response()->json(['message' => 'Solo tipo FACTURACION puede subir facturas'], 400);
         }
 
+        // ─── Validación de NIT del Docente ───────────────────────────────────────
+        // Ensure the docente has a verified or pending NIT before uploading any invoice.
+        $docente = $facturacion->docente;
+        $estadoNit = $docente->estado_nit;
+
+        if ($estadoNit === null) {
+            return response()->json([
+                'message'    => 'Debe verificar su NIT antes de subir una factura. Suba su Documento de Exhibición de NIT en la sección de consulta.',
+                'nit_status' => 'sin_verificar',
+            ], 403);
+        }
+
+        if ($estadoNit === 'INVALIDO') {
+            return response()->json([
+                'message'    => 'Su NIT no cuenta con la actividad económica de Docencia vigente en Impuestos Nacionales. Regularice su situación en el SIAT antes de subir una factura.',
+                'nit_status' => 'invalido',
+            ], 403);
+        }
+        // VERIFICADO y PENDIENTE → se permite continuar
+
+
         // Verificar si el periodo de facturación está abierto
         // Excepción: si es REZAGADO, se permite subir (Opción B)
         $corte = $facturacion->corte;

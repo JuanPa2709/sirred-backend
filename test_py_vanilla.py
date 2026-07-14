@@ -1,0 +1,32 @@
+import json
+from playwright.sync_api import sync_playwright
+
+def verificar_nit_siat(uuid_qr):
+    datos_contribuyente = None
+
+    def handle_response(response):
+        nonlocal datos_contribuyente
+        if "obtener/qr" in response.url:
+            print("¡Encontramos la ruta /obtener/qr!")
+
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        page = browser.new_page()
+        page.on("console", lambda msg: print(f"PAGE LOG: {msg.text}"))
+        page.on("response", handle_response)
+        
+        url = f"https://siat.impuestos.gob.bo/rnc/public/datos-contribuyente/{uuid_qr}"
+        print(f"Consultando SIAT para UUID: {uuid_qr} ...")
+        
+        try:
+            page.goto(url, wait_until="networkidle", timeout=30000)
+        except Exception as e:
+            pass
+            
+        print("URL final de la página:", page.url)
+        browser.close()
+        
+    return datos_contribuyente
+
+uuid_prueba = "570c571d-70a4-11f1-86dd-1727e5d77a65"
+verificar_nit_siat(uuid_prueba)

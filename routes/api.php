@@ -15,6 +15,7 @@ use App\Http\Controllers\PublicController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DocenteController;
+use App\Http\Controllers\NitVerificacionController;
 
 Route::post('/login', [AuthController::class, 'login']);
 
@@ -23,6 +24,10 @@ Route::get('/public/search', [PublicController::class, 'searchByCI']);
 Route::post('/public/facturaciones/{facturacion}/upload', [FacturacionController::class, 'uploadFactura'])
     ->middleware('throttle:5,1'); // Máximo 5 intentos por minuto por IP
 Route::get('/public/template-practicas', [FacturacionController::class, 'downloadTemplatePracticas']);
+
+// NIT Verification - public endpoint (docente uploads their NIT document once)
+Route::post('/public/docentes/{docente}/verificar-nit', [NitVerificacionController::class, 'verificarNit'])
+    ->middleware('throttle:5,1');
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
@@ -52,6 +57,10 @@ Route::middleware('auth:sanctum')->group(function () {
     // Docentes
     Route::get('docentes', [DocenteController::class, 'index']);
     Route::put('docentes/{docente}', [DocenteController::class, 'update']);
+
+    // NIT Verification - admin endpoints
+    Route::post('docentes/{docente}/reintentar-verificacion', [NitVerificacionController::class, 'reintentarVerificacion']);
+    Route::post('docentes/{docente}/verificar-nit-manual', [NitVerificacionController::class, 'verificarNitManual']);
 
     // Facturaciones - Core CRUD
     Route::post('facturaciones/upload-excel', [FacturacionController::class, 'uploadExcel']);
