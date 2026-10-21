@@ -14,7 +14,7 @@ def scrape_siat(uuid_qr):
     options.add_argument('--log-level=3')
     
     # Intenta cargar la página en máximo 25 segundos
-    driver = uc.Chrome(options=options, version_main=149)
+    driver = uc.Chrome(options=options, version_main=151)
     driver.set_page_load_timeout(25)
     
     driver.execute_cdp_cmd("Page.addScriptToEvaluateOnNewDocument", {

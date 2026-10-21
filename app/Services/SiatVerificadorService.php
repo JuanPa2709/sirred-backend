@@ -39,11 +39,11 @@ class SiatVerificadorService
         '854000',
         '855000',
         // TEMPORAL PARA PRUEBAS:
-        'CONSULTOR',
+        /*'CONSULTOR',
         'SERVICIOS',
         'PROFESIONAL',
         'TECNICO',
-        'TÉCNICO',
+        'TÉCNICO',*/
     ];
 
     /**
